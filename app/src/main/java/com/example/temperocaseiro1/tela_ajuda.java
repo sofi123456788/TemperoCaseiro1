@@ -4,7 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import androidx.appcompat.app.AppCompatActivity;
 
-/** Navegação da central de ajuda. O botão GRITE! permanece sem ação. */
+/** Navegação da central de ajuda, incluindo busca de socorro por localização. */
 public class tela_ajuda extends AppCompatActivity {
     private void abrir(Class<?> tela) {
         startActivity(new Intent(this, tela));
@@ -15,6 +15,7 @@ public class tela_ajuda extends AppCompatActivity {
         setContentView(R.layout.activity_ajuda);
         com.example.temperocaseiro1.BarrasSistema.aplicar(this);
 
+        findViewById(R.id.btnSocorro).setOnClickListener(v -> abrir(SocorroLocalizacaoActivity.class));
         findViewById(R.id.btnChatAnonimo).setOnClickListener(v -> abrir(ChatAnonimoActivity.class));
         findViewById(R.id.btnAtendimentoIA).setOnClickListener(v -> abrir(AtendimentoIAActivity.class));
         findViewById(R.id.btnCentrosApoio).setOnClickListener(v -> abrir(CentrosApoioActivity.class));
@@ -26,7 +27,7 @@ public class tela_ajuda extends AppCompatActivity {
         findViewById(R.id.menuFavoritos).setOnClickListener(v -> abrir(CentrosApoioActivity.class));
         findViewById(R.id.menuPerfil).setOnClickListener(v -> abrir(FerramentasSegurancaActivity.class));
 
-        // O botão de menu retorna à tela anterior; não substitui o botão GRITE!.
+        // A seta retorna à tela anterior; GRITE! abre a busca local de apoio.
         findViewById(R.id.btnMenuAjuda).setOnClickListener(v -> finish());
     }
 }
