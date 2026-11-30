@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
         android:allowBackup="true"
@@ -22,6 +24,7 @@
 
         <activity android:name=".AtendimentoIAActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".FerramentasSegurancaActivity" android:exported="false" />
+        <activity android:name=".SocorroLocalizacaoActivity" android:exported="false" />
 
         <!-- TELA INICIAL DA SOFIA -->
         <activity
