@@ -39,6 +39,7 @@ public class SocorroLocalizacaoActivity extends AppCompatActivity {
     private TextView situacao;
     private Location localAtual;
     private boolean acompanhamentoAtivo = false;
+    private boolean localizacaoSolicitada = false;
 
     private final LocationListener ouvinte = new LocationListener() {
         @Override
@@ -91,6 +92,7 @@ public class SocorroLocalizacaoActivity extends AppCompatActivity {
     }
 
     private void permitirLocalizacao() {
+        localizacaoSolicitada = true;
         if (!temPermissao()) {
             requestPermissions(new String[]{
                     Manifest.permission.ACCESS_FINE_LOCATION,
@@ -187,6 +189,14 @@ public class SocorroLocalizacaoActivity extends AppCompatActivity {
         } else {
             situacao.setText("Permissão não concedida. Você ainda pode abrir os mapas " +
                     "e pesquisar manualmente por serviços de apoio.");
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (localizacaoSolicitada && temPermissao() && !acompanhamentoAtivo) {
+            iniciarAcompanhamento();
         }
     }
 
