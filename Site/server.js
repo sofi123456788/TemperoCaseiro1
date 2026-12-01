@@ -1055,13 +1055,13 @@ app.get("/IA/relatorios", async (req, res) => {
         const periodo = periodos[req.query.periodo] ? req.query.periodo : "mes";
         const { inicio, agrupar } = periodos[periodo];
 
-        const filtro = `ultimo_update >= ${inicio}`;
+        const filtro = `data_analise >= ${inicio}`;
 
         //Pega as infos no bd
         const [nivel] = await Promise.all([
             poolIA.query(`
-                SELECT COALESCE(nivel_atual, 'Não informado') AS categoria, COUNT(*)::int AS total
-                FROM anonymous_sessions
+                SELECT COALESCE(nivel_risco, 'Não informado') AS categoria, COUNT(*)::int AS total
+                FROM analises_violencia
                 WHERE ${filtro}
                 GROUP BY categoria
                 ORDER BY total DESC`),
@@ -1095,17 +1095,16 @@ app.get("/Adm/relatorios", async (req, res) => {
         const filtroDenuncias = `data_denuncia >= ${inicio}`;
         const filtroUsuarios  = `criado_em >= ${inicio}`;
 
-
         //Pega as infos no bd
         const [restaurantes, profissionais, usuarios, tiposDenuncia, serie] = await Promise.all([
             pool.query(`
-                SELECT COUNT(nome)::int AS total FROM restaurantes;`),
+                SELECT COUNT(*)::int AS total FROM restaurantes`),
             pool.query(`
-                SELECT COUNT(nome_completo)::int AS total FROM profissionais WHERE verificacao = true`),
+                SELECT COUNT(*)::int AS total FROM profissionais WHERE verificacao = true`),
             pool.query(`
-                SELECT COUNT(nome_completo)::int AS total FROM usuarios`),
+                SELECT COUNT(*)::int AS total FROM usuarios`),
             pool.query(`
-                SELECT COALESCE(tipo_violencia, 'Não informado') AS categoria, COUNT(tipo_violencia)::int AS total
+                SELECT COALESCE(tipo_violencia, 'Não informado') AS categoria, COUNT(*)::int AS total
                 FROM denuncias
                 WHERE ${filtroDenuncias}
                 GROUP BY categoria
