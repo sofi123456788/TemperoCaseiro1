@@ -22,6 +22,7 @@ document.getElementById("formLogin").addEventListener("submit", async (e) => {
         if (resposta.ok) {
             alert(dados.mensagem);
             localStorage.setItem("emailUsuario", email);
+            localStorage.setItem("nomeP", dados.nome);
             localStorage.setItem("id", dados.id);
             localStorage.setItem("area", dados.area)
 

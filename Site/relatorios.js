@@ -1,6 +1,13 @@
 const CORES_PIZZA = ['#4b0050', '#8a0a5e', '#b8305a', '#d86b8a', '#e9a3b8'];
+// Cada nível com sua cor fixa (a ordem aqui é a ordem da legenda)
+const NIVEIS = [
+    { chave: "verde",   label: "Verde",   cor: "#07ad1d" },
+    { chave: "amarelo", label: "Amarelo", cor: "#e2e604" },
+    { chave: "roxo",    label: "Roxo",    cor: "#9208b4" }
+];
 
 let graficoPizza = null;
+let graficoPizza2 = null;
 let graficoLinha = null;
 
 async function carregarRelatorio(periodo) {
@@ -10,29 +17,35 @@ async function carregarRelatorio(periodo) {
         if(area === "Psicologia" || area === "Advocacia"){
             //Manda para o server o período para pegar as infos
             const resposta = await fetch(`http://localhost:3000/PsiAdv/relatorios?periodo=${periodo}`);
+            const resposta2 = await fetch(`http://localhost:3000/IA/relatorios?periodo=${periodo}`);
 
             if (!resposta.ok) {
                 throw new Error(`Erro HTTP: ${resposta.status}`);
             }
 
             const dados = await resposta.json();
+            const dadosNivel = await resposta2.json();
 
             mostrarCards(dados);
             desenharPizza(dados.porCategoria);
+            desenharSegPizza(dadosNivel.porCategoria);
             desenharLinha(dados.serie, dados.agrupamento);
 
         }else if(area === "Administração"){
             //Manda para o server o período para pegar as infos
             const resposta = await fetch(`http://localhost:3000/Adm/relatorios?periodo=${periodo}`);
+            const resposta2 = await fetch(`http://localhost:3000/IA/relatorios?periodo=${periodo}`);
 
             if (!resposta.ok) {
                 throw new Error(`Erro HTTP: ${resposta.status}`);
             }
 
             const dados = await resposta.json();
+            const dadosNivel = await resposta2.json();
 
             mostrarCardsA(dados);
             desenharPizza(dados.porCategoria);
+            desenharSegPizza(dadosNivel.porCategoria);
             desenharLinha(dados.serie, dados.agrupamento, "Mulheres cadastradas");
         }
         
@@ -98,6 +111,57 @@ function desenharPizza(categorias) {
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
                 chart.getDatasetMeta(0).data.forEach((arco, i) => {
+                    const ang = (arco.startAngle + arco.endAngle) / 2;
+                    const r = arco.outerRadius + 22;
+                    ctx.fillText(`${(valores[i] / total * 100).toFixed(1)}%`,
+                        arco.x + Math.cos(ang) * r, arco.y + Math.sin(ang) * r);
+                });
+                ctx.restore();
+            }
+        }]
+    });
+}
+
+function desenharSegPizza(categorias) {
+    // Conta cada nível pelo nome (ignora maiúsculas/minúsculas e espaços)
+    const contagem = {};
+    categorias.forEach(c => {
+        const chave = String(c.categoria).trim().toLowerCase();
+        contagem[chave] = (contagem[chave] || 0) + c.total;
+    });
+
+    // Sempre os 3 níveis, na mesma ordem e com a mesma cor
+    const labels  = NIVEIS.map(n => n.label);
+    const valores = NIVEIS.map(n => contagem[n.chave] || 0);
+    const cores   = NIVEIS.map(n => n.cor);
+    const total   = valores.reduce((soma, v) => soma + v, 0);
+
+    document.getElementById("legendaPizza2").innerHTML = labels
+        .map((l, i) => `<li><i style="background:${cores[i]}"></i>${l}</li>`)
+        .join("");
+
+    if (graficoPizza2) graficoPizza2.destroy();
+
+    graficoPizza2 = new Chart(document.getElementById("graficoPizza2"), {
+        type: "pie",
+        data: { labels, datasets: [{ data: valores, backgroundColor: cores, borderWidth: 0 }] },
+        options: {
+            maintainAspectRatio: false,
+            layout: { padding: 28 },
+            plugins: { legend: { display: false } }
+        },
+        plugins: [{
+            id: "percentuais",
+            afterDatasetsDraw(chart) {
+                if (!total) return;
+                const ctx = chart.ctx;
+                ctx.save();
+                ctx.font = "bold 11px sans-serif";
+                ctx.fillStyle = "#000";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                chart.getDatasetMeta(0).data.forEach((arco, i) => {
+                    if (!valores[i]) return; // não escreve "0.0%" em fatia vazia
                     const ang = (arco.startAngle + arco.endAngle) / 2;
                     const r = arco.outerRadius + 22;
                     ctx.fillText(`${(valores[i] / total * 100).toFixed(1)}%`,

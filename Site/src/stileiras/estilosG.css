@@ -105,6 +105,7 @@ body{
     background-color: #ddd;
 }
 
+
 /* CONTEÚDO */
 
 .lugar{
@@ -526,6 +527,16 @@ tbody tr:hover{
     height: 10px;
     border-radius: 3px;
     background-color: #00bfff;
+}
+
+.blocoGrafico h4{
+    margin-bottom: 10px;
+    color: #000;
+}
+
+/* Gráfico de linha ocupa a largura toda, embaixo das duas pizzas */
+.graficoLinha{
+    grid-column: 1 / -1;
 }
 
 /* ---------- Impressão / PDF ---------- */

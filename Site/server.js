@@ -36,11 +36,23 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 
-//Infos. do BD
+//Infos. do BD 1 
 const pool = new Pool({
     user: "neondb_owner",
     host: "ep-late-art-acgy0zej.sa-east-1.aws.neon.tech",
     database: "neondb",
+    password: "npg_xiIfpA96WRqu",
+    port: 5432,
+    ssl: {
+    rejectUnauthorized: false
+    }
+});
+
+
+const poolIA = new Pool({
+    user: "neondb_owner",
+    host: "ep-late-art-acgy0zej.sa-east-1.aws.neon.tech",
+    database: "aurora_db",
     password: "npg_xiIfpA96WRqu",
     port: 5432,
     ssl: {
@@ -58,6 +70,15 @@ pool.connect()
         console.error("Erro ao conectar no banco:");
         console.error(error);
     });
+
+poolIA.connect()
+    .then(() => {
+        console.log("Banco IA conectado!");
+    })
+    .catch((error) => {
+        console.error("Erro ao conectar no banco IA:");
+        console.error(error);
+    });    
 
 
 //Fala se ta funcionando Top
@@ -418,6 +439,7 @@ app.post("/Cadastros/login", async (req, res) => {
 
         res.json({
             id: usuario.id,
+            nome: usuario.nome_completo,
             area: usuario.area_profissional,
             verifi: usuario.verificacao
         });
@@ -962,7 +984,6 @@ app.post("/PsiAdv/registrarAtend", async (req, res) => {
 
 });
 
-
 //----------------- Gráficos ----------------
 // Rota para pegar as infos dos relatórios (cards e gráficos)
 app.get("/PsiAdv/relatorios", async (req, res) => {
@@ -1020,6 +1041,44 @@ app.get("/PsiAdv/relatorios", async (req, res) => {
     }
 });
 
+// Rota para pegar as infos dos relatórios IA (cards e gráficos)
+app.get("/IA/relatorios", async (req, res) => {
+    try {
+        // Período -> desde quando filtrar e como agrupar o gráfico de linha.
+        // Esses valores vêm desta lista fixa (nunca direto do usuário), por isso é seguro usar na query.
+        const periodos = {
+            mes:       { inicio: "date_trunc('month', CURRENT_DATE)",  agrupar: "day"   },
+            trimestre: { inicio: "CURRENT_DATE - INTERVAL '3 months'", agrupar: "week"  },
+            ano:       { inicio: "date_trunc('year', CURRENT_DATE)",   agrupar: "month" }
+        };
+
+        const periodo = periodos[req.query.periodo] ? req.query.periodo : "mes";
+        const { inicio, agrupar } = periodos[periodo];
+
+        const filtro = `ultimo_update >= ${inicio}`;
+
+        //Pega as infos no bd
+        const [nivel] = await Promise.all([
+            poolIA.query(`
+                SELECT COALESCE(nivel_atual, 'Não informado') AS categoria, COUNT(*)::int AS total
+                FROM anonymous_sessions
+                WHERE ${filtro}
+                GROUP BY categoria
+                ORDER BY total DESC`),
+            ]);
+
+        return res.json({
+            periodo: periodo,
+            agrupamento: agrupar,
+            porCategoria: nivel.rows
+        });
+
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).send("Erro no servidor");
+    }
+});
+
 app.get("/Adm/relatorios", async (req, res) => {
     try {
         // Período -> desde quando filtrar e como agrupar o gráfico de linha.
@@ -1068,6 +1127,32 @@ app.get("/Adm/relatorios", async (req, res) => {
             usuarios: usuarios.rows[0].total,
             porCategoria: tiposDenuncia.rows,
             serie: serie.rows
+        });
+
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).send("Erro no servidor");
+    }
+});
+
+
+//------------------ Infos Tela Inicial ---------------- 
+app.get("/Adm/telainicial", async (req, res) => {
+    try {
+        //Pega as infos no bd
+        const [restaurantes, solicitacao, cidades] = await Promise.all([
+            pool.query(`
+                SELECT COUNT(nome)::int AS total FROM restaurantes;`),
+            pool.query(`
+                SELECT COUNT(nome_completo)::int AS total FROM verificarcontas`),
+            pool.query(`
+                SELECT COUNT(DISTINCT LOWER(TRIM(cidade)))::int AS total FROM restaurantes`),
+        ]);
+
+        return res.json({
+            restaurantes: restaurantes.rows[0].total,
+            solicitacao: solicitacao.rows[0].total,
+            cidades: cidades.rows[0].total,
         });
 
     } catch (erro) {
