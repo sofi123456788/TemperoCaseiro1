@@ -12,6 +12,7 @@ public class tela_ajuda extends AppCompatActivity {
 
     @Override protected void onCreate(Bundle estado) {
         super.onCreate(estado);
+        if (!AcessoSeguranca.permitir(this)) return;
         setContentView(R.layout.activity_ajuda);
         com.example.temperocaseiro1.BarrasSistema.aplicar(this);
 
