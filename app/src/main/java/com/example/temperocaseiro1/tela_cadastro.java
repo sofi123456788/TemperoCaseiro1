@@ -70,6 +70,9 @@ public class tela_cadastro extends AppCompatActivity {
             else if(generoSelcionado == R.id.radioFeminino) {
                 genero = "feminino";
             }
+            else if (generoSelcionado == R.id.radioOutros) {
+                genero = "outros";
+            }
             else { // implementar posteriormente uma mensagem de ERRO! nessa porção.
                 genero = "";
             }
