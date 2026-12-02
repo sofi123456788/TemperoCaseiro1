@@ -6,6 +6,10 @@ public class LoginResponse {
     private String mensagem;
     private String token;
     private String nomeCompleto;
+    private String genero;
+
+    public String getGenero() { return genero; }
+    public void setGenero(String genero) { this.genero = genero; }
 
     public LoginResponse() {
     }
