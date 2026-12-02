@@ -193,20 +193,20 @@
                     android:background="@color/linha_divisoria" />
             </LinearLayout>
 
-            <!-- Seleção de gênero -->
+            <!-- Seleção de identidade: três opções, sem comprimir a tela -->
             <RadioGroup
                 android:id="@+id/radioGroupGenero"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:orientation="horizontal"
-                android:gravity="center">
+                android:orientation="vertical"
+                android:gravity="center_horizontal">
 
                 <RadioButton
                     android:id="@+id/radioMasculino"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="36dp"
+                    android:minHeight="40dp"
                     android:text="Masculino"
                     android:textColor="@color/texto_hint"
                     android:textSize="15sp"
@@ -216,8 +216,18 @@
                     android:id="@+id/radioFeminino"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="36dp"
+                    android:minHeight="40dp"
                     android:text="Feminino"
+                    android:textColor="@color/texto_hint"
+                    android:textSize="15sp"
+                    android:buttonTint="@color/verde_oliva" />
+
+                <RadioButton
+                    android:id="@+id/radioOutros"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="40dp"
+                    android:text="Outros"
                     android:textColor="@color/texto_hint"
                     android:textSize="15sp"
                     android:buttonTint="@color/verde_oliva" />
