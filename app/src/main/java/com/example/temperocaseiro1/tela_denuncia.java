@@ -75,6 +75,7 @@ public class tela_denuncia extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!AcessoSeguranca.permitir(this)) return;
         setContentView(R.layout.activity_tela_denuncia);
         com.example.temperocaseiro1.BarrasSistema.aplicar(this);
         findViewById(R.id.btnVoltar).setOnClickListener(v -> finish());
