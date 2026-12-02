@@ -31,7 +31,9 @@ public final class SessaoUsuario {
     public static String getGenero() { return genero; }
     public static void salvarGenero(String valor) { genero = valor; }
     public static boolean acessoSegurancaPermitido() {
-        return !"masculino".equalsIgnoreCase(genero == null ? "" : genero.trim());
+        String valor = genero == null ? "" : genero.trim();
+        return "feminino".equalsIgnoreCase(valor)
+                || "outros".equalsIgnoreCase(valor);
     }
 
     public static void atualizarDadosSePresentes(String nome, String emailUsuario) {
