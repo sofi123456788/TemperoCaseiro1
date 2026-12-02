@@ -13,6 +13,7 @@ public final class SessaoUsuario {
     private static String token;
     private static String nomeCompleto;
     private static String email;
+    private static String genero;
 
     private SessaoUsuario() { }
 
@@ -27,6 +28,11 @@ public final class SessaoUsuario {
 
     public static String getNomeCompleto() { return nomeCompleto; }
     public static String getEmail() { return email; }
+    public static String getGenero() { return genero; }
+    public static void salvarGenero(String valor) { genero = valor; }
+    public static boolean acessoSegurancaPermitido() {
+        return !"masculino".equalsIgnoreCase(genero == null ? "" : genero.trim());
+    }
 
     public static void atualizarDadosSePresentes(String nome, String emailUsuario) {
         if (nome != null && !nome.trim().isEmpty()) nomeCompleto = nome;
@@ -54,5 +60,6 @@ public final class SessaoUsuario {
         token = null;
         nomeCompleto = null;
         email = null;
+        genero = null;
     }
 }
