@@ -129,6 +129,7 @@ public class tela_login extends AppCompatActivity {
 
                         intent.putExtra("nomeUsuario", nomeCompleto);
                         intent.putExtra("emailUsuario", email);
+                        intent.putExtra("verificarApresentacao", true);
 
                         startActivity(intent);
                         finish();
