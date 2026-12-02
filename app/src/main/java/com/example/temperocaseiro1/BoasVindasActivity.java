@@ -16,6 +16,7 @@ public class BoasVindasActivity extends AppCompatActivity {
 
     @Override protected void onCreate(Bundle estado) {
         super.onCreate(estado);
+        if (!AcessoSeguranca.permitir(this)) return;
 
         if (getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(JA_VIU, false)) {
             abrir(tela_ajuda.class);
