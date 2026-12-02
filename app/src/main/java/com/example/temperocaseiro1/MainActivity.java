@@ -116,7 +116,7 @@ public class MainActivity extends AppCompatActivity {
         // Ação do botão "Favoritos" para a troca de telas após precionar o botão por 4 segundos
         Handler handler = new Handler(Looper.getMainLooper()); // Permite agendar uma ação para que ocorra daqui a um tempo
         Runnable abrirTela = () -> { // acesso discreto à central de apoio
-            if (!AcessoSeguranca.permitir(MainActivity.this)) return;
+            if (!SessaoUsuario.acessoSegurancaPermitido()) return;
             boolean vista = getSharedPreferences("boas_vindas", MODE_PRIVATE)
                     .getBoolean("apresentacao_concluida", false);
             Intent intent = new Intent(MainActivity.this,
