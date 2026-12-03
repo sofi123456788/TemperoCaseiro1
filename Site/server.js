@@ -164,40 +164,47 @@ app.get("/Adm/solicitacoes/:idUser", async (req, res) => {
 
 //Rota para atualizar as tabelas
 app.post("/Adm/solicitacoes", async (req, res) => {
+    const client = await pool.connect();
     try {
-        await pool.query("BEGIN");
-        console.log("REQUISIÇÃO RECEBIDA");//As infos foram pegas bonitinhas
-        console.log(req.body);
+        await client.query("BEGIN");
 
         const {nome_completo, telefone, email, cpf, senha, area_profissional, documento, verificacao, idadm} = req.body;
 
-        //Mandando para o banco de dados
-        await pool.query(
-            `INSERT INTO profissionais(nome_completo, telefone, email, cpf, senha, area_profissional, documento, verificacao, idadm) 
-            VALUES($1,$2,$3,$4,$5,$6, $7, $8, $9)`,
-            [nome_completo, telefone, email, cpf, senha, area_profissional, documento, verificacao, idadm] 
+        // Procura uma conta negada (verificacao = false) com esse CPF
+        const existente = await client.query(
+            "SELECT id FROM profissionais WHERE cpf = $1 AND verificacao = false",
+            [cpf]
         );
 
-        console.log("Conta realocada");
-        res.json({
-            mensagem: "Conta realocada!"
-        });
+        if (existente.rows.length > 0) {
+            // Já existia como conta negada: só aprova
+            await client.query(
+                "UPDATE profissionais SET verificacao = true WHERE id = $1",
+                [existente.rows[0].id]
+            );
+        } else {
+            // Não existia: cadastra
+            await client.query(
+                `INSERT INTO profissionais(nome_completo, telefone, email, cpf, senha, area_profissional, documento, verificacao, idadm)
+                 VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
+                [nome_completo, telefone, email, cpf, senha, area_profissional, documento, verificacao, idadm]
+            );
+        }
 
-        await pool.query(
-            "DELETE FROM verificarcontas WHERE email = $1",
-            [email]
-        );
+        // Tira da lista de solicitações
+        await client.query("DELETE FROM verificarcontas WHERE email = $1", [email]);
 
-        await pool.query("COMMIT");
+        await client.query("COMMIT");
 
-        
+        return res.json({ mensagem: "Conta realocada!" });
+
     } catch (error) {
+        await client.query("ROLLBACK");
         console.error(error);
-        res.status(500).json({
-            mensagem: "Erro no servidor"
-        });
+        return res.status(500).json({ mensagem: "Erro no servidor" });
+    } finally {
+        client.release();   // devolve a conexão ao pool
     }
-    
 });
 
 
@@ -311,11 +318,12 @@ app.put("/Adm/avaliarReceitas/:idReceitaSelecionado", async (req, res) => {
 app.get("/PsiAdv/denuncia", async (req, res) => {
     try {
         //Pega as infos no bd
-        const resultado = await pool.query(`SELECT id, tipo_violencia FROM denuncias`);
+        const resultado = await pool.query(`SELECT id, usuario_id, tipo_violencia FROM denuncias`);
         
         //Guarda as infos no array list
         const users = resultado.rows;
         res.json(users)
+
     } catch (erro) {
         console.error(erro);
         res.status(500).send("Erro no servidor");
@@ -370,23 +378,39 @@ app.get("/PsiAdv/usuario/:idVitima", async (req, res) => {
     }
 });
 
-//Rota para pegar o nome do arquivo
-app.get("/PsiAdv/anexos_denuncia/:idDenunciaSelecionado", async (req, res) => {
+//Rota para pegar as infos da vítima 
+app.get("/PsiAdv/usuario", async (req, res) => {
     try {
-        const id = req.params.idDenunciaSelecionado;
         //Pega as infos no bd
-        const resultado = await pool.query("SELECT * FROM anexos_denuncia WHERE denuncia_id = $1", [id]);
+        const resultado = await pool.query("SELECT * FROM usuarios");
 
         if (resultado.rows.length === 0) {
             return res.status(404).json({
-                erro: "Arquivo não encontrado"
+                erro: "Usuário não encontrado"
             });
         }
 
         //Guarda as infos no array list
-        const documentoEscolhida = resultado.rows[0];
+        const viti = resultado.rows;
+        res.json(viti)
 
-        return res.json(documentoEscolhida);
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).send("Erro no servidor");
+    }
+});
+
+//Rota para pegar o nome do arquivo
+app.get("/PsiAdv/anexos_denuncia/:idDenunciaSelecionado", async (req, res) => {
+    try {
+        const id = req.params.idDenunciaSelecionado;
+        const resultado = await pool.query("SELECT * FROM anexos_denuncia WHERE denuncia_id = $1", [id]);
+
+        if (resultado.rows.length === 0) {
+            return res.json({ nome_arquivo: null });   // denúncia sem mídia
+        }
+
+        return res.json(resultado.rows[0]);
 
     } catch (erro) {
         console.error(erro);
@@ -424,8 +448,6 @@ app.post("/Cadastros/login", async (req, res) => {
         const resultado = await pool.query(
         "SELECT * FROM profissionais WHERE email = $1",
         [email]);
-
-    
 
         //Guarda as infos
         const usuario = resultado.rows[0];//O 0 é por conta haver apenas 1 usuário com aquele email
@@ -523,7 +545,7 @@ app.get("/PsiAdv/editarCanal/:email", async (req, res) => {
 });
 
 //Rota para pegar as infos dos canais 
-app.get("/PsiAdv/editarCanal/:idCanal/:nomeCanal", async (req, res) => {
+app.get("/editarCanal/:idCanal/:nomeCanal", async (req, res) => {
     try {
         const id = req.params.idCanal;
         const nome = req.params.nomeCanal;
@@ -542,7 +564,7 @@ app.get("/PsiAdv/editarCanal/:idCanal/:nomeCanal", async (req, res) => {
 });
 
 //Rota para atualizar o Canal
-app.put("/PsiAdv/editarCanal/:idC", async (req, res) =>{
+app.put("/editarCanal/:idC", async (req, res) =>{
     try {
         const id = req.params.idC;
 
@@ -1157,5 +1179,32 @@ app.get("/Adm/telainicial", async (req, res) => {
     } catch (erro) {
         console.error(erro);
         res.status(500).send("Erro no servidor");
+    }
+});
+
+app.get("/PsiAdv/inicio", async (req, res) => {
+    try {
+        const [denuncias, atendimentos, risco] = await Promise.all([
+            pool.query(`
+                SELECT COUNT(*)::int AS total FROM denuncias
+                WHERE status = 'pendente'`),
+            pool.query(`
+                SELECT COUNT(*)::int AS total FROM atendimento
+                WHERE dataatendimento >= date_trunc('week', CURRENT_DATE)`),
+            poolIA.query(`
+                SELECT COUNT(*)::int AS total FROM analises_violencia
+                WHERE nivel_risco = 'Roxo'
+                  AND data_analise >= date_trunc('month', CURRENT_DATE)`)
+        ]);
+
+        return res.json({
+            denuncias: denuncias.rows[0].total,
+            atendimentos: atendimentos.rows[0].total,
+            risco: risco.rows[0].total
+        });
+
+    } catch (erro) {
+        console.error(erro);
+        res.status(500).json({ mensagem: "Erro no servidor" });
     }
 });

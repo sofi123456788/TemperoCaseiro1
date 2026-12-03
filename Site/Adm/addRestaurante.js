@@ -34,6 +34,7 @@ document.getElementById("container").addEventListener("submit", async (event) =>
 
         //Confirma que deu tudo certo
         if (resposta.ok) {
+            alert("Restaurande registrado com sucesso!")
             window.location.href = "addRestaurante.html";
         }
     } catch (erro) {

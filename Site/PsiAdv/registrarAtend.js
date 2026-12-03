@@ -29,6 +29,7 @@ document.getElementById("container").addEventListener("submit", async (event) =>
 
         //Confirma que deu certo
         if (resposta.ok) {
+            alert("Atendimento registrado!!")
             window.location.reload();
         }
     } catch (erro) {

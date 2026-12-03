@@ -127,7 +127,7 @@ async function avaliar() {
             });
             window.location.reload();
             if (!resposta.ok) {
-                alert("Erro na Reprovação");
+                return alert("Erro na Reprovação");
             }
             alert("Conta Suspensa!");
         }

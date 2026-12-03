@@ -1,6 +1,7 @@
 const nomeP = localStorage.getItem("nomeP");
 document.getElementById("nomeP").textContent = nomeP;
 
+
 //Funcionalidade dos Botões
 //Adicionar canal de apoio
 document.getElementById("addCanal").addEventListener("click", ()=>{
@@ -32,26 +33,21 @@ document.getElementById("resgisA").addEventListener("click", ()=>{
 document.getElementById("denuncia").addEventListener("click", ()=>{
     window.location.href = "denuncia.html";
 });
-/*
 async function carregaDados() {
     try {
-        const resposta = await fetch(`http://localhost:3000/Adm/telainicial`);
-
-        if (!resposta.ok) {
-            throw new Error(`Erro HTTP: ${resposta.status}`);
-        }
+        const resposta = await fetch("http://localhost:3000/PsiAdv/inicio");
+        if (!resposta.ok) throw new Error(`Erro HTTP: ${resposta.status}`);
 
         const dados = await resposta.json();
-
-        document.getElementById("nRestau").textContent = dados.restaurantes;
-        document.getElementById("parcerias").textContent = dados.solicitacao;
-        document.getElementById("nCidades").textContent = dados.cidades;
-
-    } catch (error) {
-        console.error(error);
-        alert("Erro ao carregar os dados!");
+        document.getElementById("cardDenuncias").textContent = dados.denuncias;
+        document.getElementById("cardRisco").textContent = dados.risco;
+        document.getElementById("cardAtendimentos").textContent = dados.atendimentos;
+        
+    } catch (erro) {
+        console.error(erro);
+        alert("Não foi possível carregar os dados da tela inicial.");
     }
     
 }
 
-document.addEventListener("DOMContentLoaded", carregaDados);*/
+document.addEventListener("DOMContentLoaded", carregaDados);

@@ -21,7 +21,7 @@ async function mostrarNomeCanal() {
     }
 }
 
-async function pegarInfos() {
+async function pegarInfos(event) {
     try {
         const listaCanal = document.getElementById("listaCanais");
         const idCanal = event.target.dataset.id;
@@ -50,7 +50,7 @@ async function pegarInfos() {
     
 }
 
-async function alterarInfos() {
+async function alterarInfos(event) {
     event.preventDefault();
 
     //Pega as infos nos campos

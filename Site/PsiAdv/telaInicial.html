@@ -24,11 +24,6 @@
                 <img src="/TemperoCaseiro1/Site/src/stileiras/img/Grafico.png" alt="Relatórios">
                 <span>Relatórios</span>
             </button>
-            <!--Mensagens-->
-            <button onclick="window.location.href='mensagens.html'">
-                <img src="/TemperoCaseiro1/Site/src/stileiras/img/chat.png" alt="Mensagens">
-                <span>Mensagens</span>
-            </button>
             <!--Perfil-->
             <button onclick="window.location.href='perfil.html'">
                 <img src="/TemperoCaseiro1/Site/src/stileiras/img/perfil.png" alt="Perfil">
@@ -45,24 +40,20 @@
         <h1>Bem-Vindo(a), Dr(a). <span id="nomeP"></span>!</h1>
 
         <!-- Cards -->
-        <section class="cards">
-
+        <div class="cards">
             <div class="card">
-                <h2>Solicitações de Atendimento</h2>
-                <span>0</span>
+                <h2>Denúncias pendentes</h2>
+                <span id="cardDenuncias">0</span>
             </div>
-
             <div class="card">
-                <h2>Mensagens não lidas</h2>
-                <span>4</span>
+                <h2>Alertas de risco (Roxo)</h2>
+                <span id="cardRisco">0</span>
             </div>
-
             <div class="card">
-                <h2>Agenda de Atendimentos</h2>
-                <span>4</span>
+                <h2>Atendimentos esta semana</h2>
+                <span id="cardAtendimentos">0</span>
             </div>
-
-        </section>
+        </div>
 
         <!-- Botões -->
         <section class="acoes">

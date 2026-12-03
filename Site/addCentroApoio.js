@@ -35,6 +35,7 @@ document.getElementById("container").addEventListener("submit", async (event) =>
 
         //Confirma que deu tudo certo
         if (resposta.ok) {
+            alert("Centro adicionado com sucesso!!")
             window.location.reload();
         }
     } catch (erro) {

@@ -24,11 +24,6 @@
                 <span>Relatórios</span><!---->
             </button>
 
-            <button onclick="window.location.href='mensagens.html'">
-                <img src="/TemperoCaseiro1/Site/src/stileiras/img/chat.png" alt="Mensagens">
-                <span>Mensagens</span>
-            </button>
-
             <button onclick="window.location.href='perfil.html'">
                 <img src="/TemperoCaseiro1/Site/src/stileiras/img/perfil.png" alt="Perfil">
                 <span>Perfil</span>
@@ -40,7 +35,7 @@
     <!--Lista de canais-->
     <aside class="sidebarLista">
         <h1 id="form_titulo">Escolha o canal</h1>
-        <ul id="listaCanais" onclick="pegarInfos()"></ul>
+        <ul id="listaCanais" onclick="pegarInfos(event)"></ul>
     </aside>
 
     <!--Edição do Canal de Apoio-->
@@ -129,7 +124,7 @@
                     <option value="Todos">Todos</option>
                 </select>
             </div>
-            <button type="submit" class="btn-default" onclick="alterarInfos()">Alterar Canal</button>
+            <button type="submit" class="btn-default" onclick="alterarInfos(event)">Alterar Canal</button>
             <button type="submit" class="btn-default" onclick="excluirCanal()">Apagar Canal</button>
         </form>  
     </div>
