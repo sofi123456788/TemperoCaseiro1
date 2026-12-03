@@ -40,6 +40,18 @@ public class MainActivity extends AppCompatActivity {
         nomeCompleto = SessaoUsuario.getNomeCompleto();
         email = SessaoUsuario.getEmail();
 
+        // A explicação aparece uma vez por conta após o primeiro login elegível.
+        if (savedInstanceState == null
+                && getIntent().getBooleanExtra("verificarApresentacao", false)
+                && SessaoUsuario.acessoSegurancaPermitido()
+                && !ApresentacaoSeguranca.concluida(this)) {
+            getWindow().getDecorView().post(() -> {
+                if (!isFinishing() && !isDestroyed()) {
+                    startActivity(new Intent(this, BoasVindasActivity.class));
+                }
+            });
+        }
+
         if (nomeCompleto != null && !nomeCompleto.trim().isEmpty()) {
             String primeiroNome = nomeCompleto.trim().split("\\s+")[0];
             txtSaudacao.setText("Olá, " + primeiroNome + "!");
@@ -116,8 +128,8 @@ public class MainActivity extends AppCompatActivity {
         // Ação do botão "Favoritos" para a troca de telas após precionar o botão por 4 segundos
         Handler handler = new Handler(Looper.getMainLooper()); // Permite agendar uma ação para que ocorra daqui a um tempo
         Runnable abrirTela = () -> { // acesso discreto à central de apoio
-            boolean vista = getSharedPreferences("boas_vindas", MODE_PRIVATE)
-                    .getBoolean("apresentacao_concluida", false);
+            if (!SessaoUsuario.acessoSegurancaPermitido()) return;
+            boolean vista = ApresentacaoSeguranca.concluida(this);
             Intent intent = new Intent(MainActivity.this,
                     vista ? tela_ajuda.class : BoasVindasActivity.class);
             startActivity(intent);

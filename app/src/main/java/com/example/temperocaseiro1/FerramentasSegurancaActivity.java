@@ -18,6 +18,7 @@ public class FerramentasSegurancaActivity extends AppCompatActivity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        if (!AcessoSeguranca.permitir(this)) return;
         setContentView(R.layout.activity_ferramentas_seguranca);
         com.example.temperocaseiro1.BarrasSistema.aplicar(this);
         findViewById(R.id.btnVoltarSeguranca).setOnClickListener(v -> finish());

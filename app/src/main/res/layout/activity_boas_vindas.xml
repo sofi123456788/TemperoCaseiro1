@@ -52,6 +52,18 @@
             android:gravity="center"
             android:lineSpacingExtra="4dp" />
 
+        <!-- Instrução do gesto discreto para acessar a central -->
+        <TextView
+            android:id="@+id/txtAcessoDiscreto"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="Para encontrar estas ferramentas novamente, mantenha o botão Favoritos pressionado por 4 segundos na tela de receitas. Use esse acesso apenas quando for seguro."
+            android:textColor="#263526"
+            android:textSize="15sp"
+            android:gravity="center"
+            android:lineSpacingExtra="4dp" />
+
         <!-- Botão de emergência -->
         <LinearLayout
             android:id="@+id/btnEmergencia"

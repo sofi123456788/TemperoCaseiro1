@@ -48,6 +48,7 @@ public class ChatAnonimoActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!AcessoSeguranca.permitir(this)) return;
         setContentView(getLayoutChat());
         BarrasSistema.aplicar(this);
         findViewById(R.id.btnVoltarChat).setOnClickListener(v -> finish());

@@ -35,6 +35,7 @@ public class CentrosApoioActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!AcessoSeguranca.permitir(this)) return;
 
         setContentView(R.layout.activity_centros_apoio);
         com.example.temperocaseiro1.BarrasSistema.aplicar(this);

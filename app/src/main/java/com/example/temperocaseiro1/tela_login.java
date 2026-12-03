@@ -120,6 +120,7 @@ public class tela_login extends AppCompatActivity {
                         // Guarda o token na sessão do aplicativo
                         SessaoUsuario.salvarToken(token);
                         SessaoUsuario.salvarDados(nomeCompleto, email);
+                        SessaoUsuario.salvarGenero(resposta.getGenero());
 
                         Toast.makeText(tela_login.this, "Login realizado com sucesso", Toast.LENGTH_SHORT).show();
 
@@ -128,6 +129,7 @@ public class tela_login extends AppCompatActivity {
 
                         intent.putExtra("nomeUsuario", nomeCompleto);
                         intent.putExtra("emailUsuario", email);
+                        intent.putExtra("verificarApresentacao", true);
 
                         startActivity(intent);
                         finish();
